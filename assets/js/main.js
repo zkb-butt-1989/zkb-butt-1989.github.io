@@ -609,6 +609,54 @@
     items.forEach(function (el) { io.observe(el); });
   }
 
+  /* ---------- Click tracking (GoatCounter events, private dashboard) ---------- */
+  function slug(text) {
+    return String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function track(path, title) {
+    var gc = window.goatcounter;
+    if (gc && typeof gc.count === "function") {
+      try { gc.count({ path: path, title: title, event: true }); } catch (e) { /* never block the click */ }
+    }
+  }
+
+  function initClickTracking() {
+    document.addEventListener("click", function (e) {
+      var el = e.target.closest ? e.target.closest("a[href], .project__more") : null;
+      if (!el) return;
+
+      // Which project the click belongs to (card or open details dialog), if any.
+      var card = el.closest(".project");
+      var inModal = el.closest("#project-modal");
+      var project = card ? $(".project__name", card) : inModal ? $("#modal-title") : null;
+      var projectName = project ? project.textContent.trim() : "";
+
+      // Where on the page it happened (hero, contact, footer...).
+      var section = el.closest("main > section[id]");
+      var where = inModal ? "details" : section ? (section.id === "home" ? "hero" : section.id) : el.closest("footer") ? "footer" : "nav";
+
+      if (el.classList.contains("project__more")) {
+        track("event/details/" + slug(projectName), "Opened details: " + projectName);
+        return;
+      }
+
+      var href = el.getAttribute("href") || "";
+      var kind = null;
+      var label = null;
+      if (/^mailto:/i.test(href)) { kind = "email"; label = "Email"; }
+      else if (/linkedin\.com/i.test(href)) { kind = "linkedin"; label = "LinkedIn"; }
+      else if (/github\.com/i.test(href)) { kind = "github"; label = "GitHub"; }
+      else if (/play\.google\.com/i.test(href)) { kind = "google-play"; label = "Google Play"; }
+      else if (/apps\.apple\.com/i.test(href)) { kind = "app-store"; label = "App Store"; }
+      else if (/\.pdf($|\?)/i.test(href)) { kind = "resume"; label = "Resume"; }
+      if (!kind) return;
+
+      if (projectName) track("event/" + kind + "/" + slug(projectName), label + ": " + projectName);
+      else track("event/" + kind + "/" + where, label + " (" + where + ")");
+    });
+  }
+
   /* ---------- Icons in static markup ---------- */
   function hydrateIcons() {
     $$("[data-icon]").forEach(function (el) {
@@ -630,5 +678,6 @@
   initTheme();
   initNav();
   initReveal();
+  initClickTracking();
   $("#year").textContent = String(new Date().getFullYear());
 })();
