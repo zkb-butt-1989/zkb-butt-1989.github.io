@@ -29,7 +29,7 @@ window.PORTFOLIO = {
     ],
     email: "zabi.butt1989@gmail.com",
     linkedin: "https://www.linkedin.com/in/zubair-khalid-20bb769a/",
-    github: "https://github.com/zkb-butt-1989",
+    github: "", // left empty on purpose: no GitHub link on the site
     photo: "assets/img/profile.jpg", // square, at least 400×400
     resume: "", // TODO: optional, e.g. "assets/Zubair-Khalid-Resume.pdf" (shows a "Résumé" button)
     languages: ["English (Professional)", "Urdu (Native)"],
